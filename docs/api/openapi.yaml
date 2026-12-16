@@ -1,0 +1,108 @@
+openapi: 3.1.0
+info:
+  title: First Foods Planner API
+  version: 0.1.0
+  description: |
+    API for the First Foods Planner backend (Spring Boot).
+
+    This file is the contract (roadmap decision D6). Change it before or alongside
+    any change to the API, in the same pull request.
+
+    The browser reaches these endpoints only through the Next.js app, which forwards
+    `/api/*` to the backend (D5).
+
+    Conventions:
+    - JSON fields are camelCase.
+    - IDs are UUIDs.
+    - Timestamps are ISO-8601 in UTC.
+    - Every error uses the `Error` schema.
+  license:
+    name: All rights reserved
+servers:
+  - url: http://localhost:8080
+    description: Backend running locally
+tags:
+  - name: health
+    description: Is the service and its database up?
+paths:
+  /api/health:
+    get:
+      tags: [health]
+      operationId: getHealth
+      summary: Check the backend and database
+      description: |
+        Public: no login needed. The frontend shows "Backend: OK" when this returns
+        200, and "connecting…" when the call fails or times out (the free host may be
+        waking up).
+      security: []
+      responses:
+        "200":
+          description: Backend is up and the database answered.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+              example:
+                status: ok
+                db: ok
+        "503":
+          description: Backend is up but the database didn't answer.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+              example:
+                status: degraded
+                db: down
+components:
+  schemas:
+    Health:
+      type: object
+      required: [status, db]
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+          description: "`ok` when everything works, `degraded` when the database is down."
+        db:
+          type: string
+          enum: [ok, down]
+          description: Result of a real database check.
+    Error:
+      type: object
+      description: |
+        The single error format for every endpoint. The frontend branches on `code`;
+        `message` is safe to show to users. Never includes stack traces, SQL or
+        internal class names.
+      required: [code, message]
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          pattern: "^[A-Z][A-Z0-9_]*$"
+          description: Stable UPPER_SNAKE_CASE identifier.
+          examples: [VALIDATION_FAILED, NOT_FOUND, UNAUTHORIZED, INTERNAL_ERROR]
+        message:
+          type: string
+          description: Short, readable summary of what went wrong.
+        details:
+          type: object
+          description: Optional extra information, e.g. one message per invalid field.
+          additionalProperties:
+            type: string
+      example:
+        code: VALIDATION_FAILED
+        message: Some fields are not valid.
+        details:
+          email: must be a valid email
+  responses:
+    InternalError:
+      description: Something went wrong on the server.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            code: INTERNAL_ERROR
+            message: Something went wrong. Please try again.
