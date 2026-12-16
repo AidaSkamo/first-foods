@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Plan, track and print 100 first foods for babies 6 to 12 months, with serving guides and recipes.">
+<meta name="theme-color" content="#2d6a4c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="First Foods">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>First 100 Foods Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style id="css">
+/* Layout: a kitchen-planner app — header with baby's dates + progress, tabbed views (calendar, foods, recipes, week plan), and a separate print-only document. */
+:root{
+  --bg:#f4f7f2; --surface:#ffffff; --sunk:#eaf0e8; --ink:#1c2a21; --muted:#5a6a60; --line:#d7e1d6;
+  --accent:#2d6a4c; --accent-ink:#ffffff; --accent-soft:#dcebe1; --warn:#a4501b; --warn-soft:#fbe9dc; --today:#e8b93a;
+  --g-fruit:#b83a62; --g-veg:#3a8148; --g-grain:#a06d12; --g-protein:#b24a2c; --g-dairy:#3567a8; --g-other:#74509f;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111813; --surface:#19221c; --sunk:#141c17; --ink:#e4ece6; --muted:#9aab9f; --line:#2b3a30;
+  --accent:#7cc39b; --accent-ink:#0d1a12; --accent-soft:#213a2c; --warn:#f0a46e; --warn-soft:#3a2518; --today:#e8b93a;
+  --g-fruit:#f07fa2; --g-veg:#7fcc8c; --g-grain:#e0b25a; --g-protein:#f08f6c; --g-dairy:#86b2ec; --g-other:#b897e6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111813; --surface:#19221c; --sunk:#141c17; --ink:#e4ece6; --muted:#9aab9f; --line:#2b3a30;
+  --accent:#7cc39b; --accent-ink:#0d1a12; --accent-soft:#213a2c; --warn:#f0a46e; --warn-soft:#3a2518; --today:#e8b93a;
+  --g-fruit:#f07fa2; --g-veg:#7fcc8c; --g-grain:#e0b25a; --g-protein:#f08f6c; --g-dairy:#86b2ec; --g-other:#b897e6; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 60px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.35rem;font-weight:700}
+h3{font-size:1.05rem;font-weight:700}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+
+/* header */
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.top p{margin:6px 0 0;max-width:60ch}
+.dates{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.dates label{display:grid;gap:4px}
+.dates input{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.progress{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;margin:16px 0 6px}
+.count{font-family:var(--f-display);font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.count small{font-size:1rem;color:var(--muted);font-weight:500}
+.bar{height:12px;background:var(--sunk);border-radius:99px;overflow:hidden;display:flex}
+.bar span{display:block;height:100%}
+.next{font-size:.9rem}
+.next b{font-family:var(--f-display)}
+.sync{font-size:.78rem;color:var(--muted)}
+@media (max-width:720px){.top{grid-template-columns:1fr}.progress{grid-template-columns:auto minmax(0,1fr)}.progress .next{grid-column:1/-1}}
+
+/* tabs */
+.tabs{display:flex;gap:4px;margin:18px 0 18px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{background:none;border:0;padding:10px 14px;border-bottom:3px solid transparent;font-family:var(--f-display);font-weight:700;color:var(--muted);white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.toolbar .grow{flex:1}
+.btn{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:.88rem}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.search{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:0;width:200px;max-width:100%}
+
+/* group chips */
+.g{--c:var(--g-other)}
+.g-fruit{--c:var(--g-fruit)}.g-veg{--c:var(--g-veg)}.g-grain{--c:var(--g-grain)}.g-protein{--c:var(--g-protein)}.g-dairy{--c:var(--g-dairy)}.g-other{--c:var(--g-other)}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:.74rem;font-weight:700;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--c) 14%,var(--surface));color:var(--c);white-space:nowrap}
+.chip.allergen{--c:var(--warn)}
+.chip.form{--c:var(--accent)}
+.chip.meal{--c:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.8rem;color:var(--muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:4px}
+
+/* calendar */
+.calhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.calhead h2{min-width:12ch}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .dow{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:2px 6px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:8px;min-height:104px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.day.out{background:transparent;border-style:dashed;opacity:.5}
+.day.today{box-shadow:inset 0 0 0 2px var(--today)}
+.day .num{display:flex;justify-content:space-between;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums;font-weight:700;font-size:.85rem}
+.day .bday{font-size:.68rem;font-weight:700;color:var(--accent);text-align:right}
+.fitem{display:flex;gap:5px;align-items:flex-start;font-size:.8rem;line-height:1.25;border-left:3px solid var(--c);padding:3px 4px 3px 5px;border-radius:4px;background:color-mix(in srgb,var(--c) 9%,var(--surface));min-width:0}
+.fitem input{margin:1px 0 0;flex:none;accent-color:var(--accent)}
+.fitem button{background:none;border:0;padding:0;text-align:left;font-weight:700;color:var(--ink);min-width:0;overflow-wrap:anywhere}
+.fitem .how{display:block;font-weight:400;color:var(--muted);font-size:.72rem}
+.fitem.done button{text-decoration:line-through;text-decoration-color:var(--muted)}
+.fitem .al{color:var(--warn);font-weight:700}
+.agenda{display:none}
+@media (max-width:760px){
+  .cal{display:none}
+  .agenda{display:grid;gap:6px}
+  .arow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px}
+  .arow.today{box-shadow:inset 0 0 0 2px var(--today)}
+  .arow .d{font-variant-numeric:tabular-nums;font-weight:700;font-size:.85rem}
+  .arow .fl{display:grid;gap:4px}
+  .fitem{font-size:.9rem}
+}
+
+/* foods */
+.monthblock{margin-bottom:26px}
+.monthblock>h2{display:flex;gap:10px;align-items:baseline;margin-bottom:10px}
+.monthblock>h2 small{font-family:var(--f-body);font-size:.85rem;color:var(--muted);font-weight:400}
+.flist{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:8px}
+@media (max-width:420px){.flist{grid-template-columns:1fr}}
+.fcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;padding:10px 12px;border-left:4px solid var(--c);align-content:start}
+.fcard>input{margin-top:4px;width:18px;height:18px;accent-color:var(--accent)}
+.fcard details{min-width:0}
+.fcard summary{cursor:pointer;list-style:none}
+.fcard summary::-webkit-details-marker{display:none}
+.fcard .nm{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fcard .nm b{font-family:var(--f-display);font-size:1.02rem}
+.fcard .sub{font-size:.8rem;color:var(--muted)}
+.fcard.done{background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
+.guide{margin-top:8px;display:grid;gap:6px;font-size:.88rem}
+.guide p{margin:0}
+.guide .k{font-weight:700}
+.note{background:var(--warn-soft);border-radius:6px;padding:6px 8px;font-size:.84rem}
+.more{font-size:.78rem;color:var(--accent);font-weight:700}
+
+/* recipes */
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+@media (max-width:420px){.rgrid{grid-template-columns:1fr}}
+.rcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:8px;align-content:start}
+.rcard.locked{background:transparent;border-style:dashed}
+.rcard.locked h3{color:var(--muted)}
+.rcard .meta{display:flex;flex-wrap:wrap;gap:5px}
+.ings{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;list-style:none}
+.ings li{font-size:.8rem;padding:1px 8px;border-radius:99px;border:1px solid var(--line)}
+.ings li.have{background:var(--accent-soft);border-color:transparent}
+.ings li.have::before{content:"✓ ";color:var(--accent);font-weight:700}
+.rcard p{margin:0;font-size:.9rem}
+.status{font-size:.8rem;font-weight:700}
+.status.ok{color:var(--accent)}
+.status.no{color:var(--muted)}
+
+/* week */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+@media (max-width:980px){.week{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
+.wday{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px;display:grid;gap:8px;align-content:start;min-width:0}
+.wday.today{box-shadow:inset 0 0 0 2px var(--today)}
+.wday h3{font-size:.95rem}
+.slot{display:grid;gap:2px;font-size:.84rem}
+.slot .label{font-size:.66rem}
+.slot .r{font-weight:700;overflow-wrap:anywhere}
+.slot .r button{background:none;border:0;padding:0;font-weight:700;text-align:left;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.twocol{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-top:18px}
+@media (max-width:820px){.twocol{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;min-width:0}
+.panel h2{margin-bottom:8px;font-size:1.1rem}
+.panel ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:.9rem}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.printnote{margin-top:24px;padding:14px;border:1px dashed var(--line);border-radius:var(--r);display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.printnote p{margin:0;max-width:70ch}
+.sources h2{font-size:1.15rem;margin-bottom:6px}
+.srclist{margin:10px 0 0;padding-left:22px;display:grid;gap:8px;font-size:.88rem}
+.srclist a,.guide a{color:var(--accent);overflow-wrap:anywhere}
+.print-only .srclist{font-size:8.5pt;gap:4pt}
+.print-only .url{overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace;font-size:7.5pt}
+.disclaimer{font-size:.8rem;color:var(--muted);margin-top:16px;max-width:80ch}
+
+/* modal */
+.modal{position:fixed;inset:0;background:color-mix(in srgb,var(--ink) 45%,transparent);display:grid;place-items:center;padding:16px;z-index:50}
+.modal .box{background:var(--surface);border-radius:14px;max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:18px;border-top:6px solid var(--c);display:grid;gap:10px}
+.modal .x{justify-self:end;background:none;border:1px solid var(--line);border-radius:8px;padding:2px 10px}
+.toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:.88rem;z-index:60}
+
+/* print document */
+.print-only{display:none}
+.print-only{--bg:#fff;--surface:#fff;--sunk:#f2f2f2;--ink:#111;--muted:#555;--line:#bbb;--accent:#2d6a4c;--warn:#a4501b;--warn-soft:#fbe9dc;
+  --g-fruit:#b83a62;--g-veg:#3a8148;--g-grain:#a06d12;--g-protein:#b24a2c;--g-dairy:#3567a8;--g-other:#74509f;
+  background:#fff;color:#111;font-size:10pt;line-height:1.35}
+.print-only h1{font-size:20pt}
+.print-only h2{font-size:14pt;margin:14pt 0 6pt}
+.print-only .pcal{width:100%;table-layout:fixed;border-collapse:collapse}
+.print-only .pcal th{border:1px solid #bbb;background:#f2f2f2;color:#333;text-align:center;padding:3pt}
+.print-only .pcal td{border:1px solid #bbb;height:78pt;padding:3pt;font-size:7.5pt;vertical-align:top}
+.print-only .pcal td.out{background:#f7f7f7;color:#aaa}
+.print-only .pcal .n{font-weight:700;font-size:8.5pt}
+.print-only .pcal .pf{display:block;margin-top:2pt;border-left:2.5pt solid var(--c);padding-left:3pt}
+.print-only .box{font-family:"Segoe UI Symbol",sans-serif;font-size:10pt}
+.print-only .ftable td,.print-only .ftable th{border-bottom:1px solid #ccc;padding:3pt 4pt;font-size:8.5pt;color:#111}
+.print-only .ftable th{color:#444}
+.print-only .rp{break-inside:avoid;border:1px solid #ccc;border-radius:6pt;padding:6pt 8pt;margin-bottom:6pt}
+.print-only .rp p{margin:2pt 0}
+.print-only .rcols{columns:2;column-gap:10pt}
+.print-only .pb{break-before:page}
+.print-only .chip{background:#f0f0f0}
+@media print{
+  @page{margin:11mm}
+  body{background:#fff}
+  .app,.toast,.modal{display:none!important}
+  .print-only{display:block!important}
+  .wrap{padding:0}
+}
+@media (prefers-reduced-motion:no-preference){.bar span{transition:width .4s ease}}
+</style>
+
+<div class="app wrap" id="app">
+  <header class="top">
+    <div>
+      <div class="label">Starting solids · 6 to 12 months</div>
+      <h1>First 100 Foods Planner</h1>
+      <p class="muted">A day-by-day plan to introduce 100 foods before the first birthday, with how to serve each one at each age, and recipes that unlock as foods get ticked off.</p>
+    </div>
+    <div class="dates">
+      <label class="small"><span class="label">Baby's birth date</span><input type="date" id="birth"></label>
+      <label class="small"><span class="label">First solids day</span><input type="date" id="start"></label>
+    </div>
+  </header>
+
+  <section class="progress" aria-label="Progress">
+    <div class="count" id="count">0<small> / 100</small></div>
+    <div>
+      <div class="bar" id="bar" aria-hidden="true"></div>
+      <div class="legend" id="legend" style="margin-top:6px"></div>
+    </div>
+    <div class="next" id="next"></div>
+  </section>
+  <div class="sync" id="sync">Saving in this browser</div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-calendar" aria-selected="true" data-view="calendar">Calendar</button>
+    <button class="tab" role="tab" id="tab-foods" aria-selected="false" data-view="foods">100 foods</button>
+    <button class="tab" role="tab" id="tab-recipes" aria-selected="false" data-view="recipes">Recipes</button>
+    <button class="tab" role="tab" id="tab-week" aria-selected="false" data-view="week">Week plan &amp; prep</button>
+  </nav>
+
+  <section id="view-calendar"></section>
+  <section id="view-foods" hidden></section>
+  <section id="view-recipes" hidden></section>
+  <section id="view-week" hidden></section>
+
+  <div class="printnote">
+    <p><b>Print or save as PDF.</b> Prints every month's calendar with tick boxes, the full food guide and all recipes. <span class="muted">Your ticks are saved on this device. Use Back up to move them to another phone or computer.</span></p>
+    <div class="seg">
+      <button class="btn primary" id="printbtn">Print planner</button>
+      <button class="btn" id="backup">Back up ticks</button>
+      <label class="btn" for="restore" style="cursor:pointer">Restore backup</label>
+      <input type="file" id="restore" accept="application/json,.json" hidden>
+    </div>
+  </div>
+  <section class="panel sources" id="sources-sec" style="margin-top:20px"></section>
+  <p class="disclaimer">General guidance based on common pediatric feeding advice, not medical advice. Check with your pediatrician before starting solids, especially if your baby has severe eczema or a known food allergy. Always seat baby upright, stay within reach for every bite, and learn the difference between gagging (normal) and choking. No honey, whole nuts, salt or added sugar before 12 months; cow's milk as a main drink waits until 12 months.</p>
+</div>
+
+<div class="print-only" id="print"></div>
+
+<script>
+/* ---------- FOOD DATA ----------
+ [id, name, group, introMonth, allergen, form, firstServing, from9months, safetyNote, prepTip] */
+const RAW = [
+// 6 months
+["avocado","Avocado","fruit",6,"","Mash or thick spear","Mash smooth, or offer a ripe spear the size of two adult fingers. Roll it in ground oats for grip.","Soft cubes about the size of a chickpea.","Use fully ripe avocado only. Firm pieces are hard to manage.","Cut fresh. Mashed avocado freezes in cubes for mixing into purées."],
+["sweet-potato","Sweet potato","veg",6,"","Purée or wedges","Steam or roast until very soft. Purée, or offer thick peeled wedges.","Soft cubes, or mashed into patties.","It should squash easily between your fingers.","Roast a tray, purée and freeze in ice-cube trays (up to 3 months)."],
+["banana","Banana","fruit",6,"","Mash or half-peeled spear","Mash with a fork, or cut in half and peel partly so the peel becomes a handle.","Slices quartered lengthwise, then bite-size pieces.","Spotty, ripe bananas are the softest.","Freeze very ripe bananas for pancakes and porridge."],
+["carrot","Carrot","veg",6,"","Purée or steamed sticks","Steam until very soft and purée, or offer thick sticks steamed until squishable.","Soft cooked coins cut into quarters, or grated raw into recipes.","Never raw sticks or coins before 12 months.","Steam a batch, purée, freeze in cubes."],
+["butternut","Butternut squash","veg",6,"","Purée or wedges","Roast until soft. Purée, or serve thick peeled wedges.","Soft cubes.","Remove all skin.","Roasted squash purée freezes very well."],
+["pear","Pear","fruit",6,"","Purée or cooked spear","Steam until soft and purée. A very ripe pear can be a large peeled spear.","Thin slices of ripe pear, or soft cubes.","Firm pear must be cooked first.","Stew a pot of pears and freeze in cubes."],
+["apple","Apple","fruit",6,"","Purée or cooked wedge","Peel, steam until soft and purée, or offer soft-cooked wedges.","Grated raw apple or very thin slices.","Raw apple chunks are a top choking hazard before 12 months.","Stewed apple freezes in cubes for porridge and yogurt."],
+["broccoli","Broccoli","veg",6,"","Purée or large floret","Steam until soft. Purée, or offer a large floret with the stalk as a handle.","Small soft florets.","Florets should squash under gentle pressure.","Steam and freeze florets flat on a tray."],
+["zucchini","Zucchini","veg",6,"","Mash or spear","Steam or roast. Mash, or serve thick spears with skin on for grip.","Soft half-moons, or grated into fritters.","","Grate and freeze in portions for fritters and muffins."],
+["peas","Peas","veg",6,"","Purée or mashed","Cook and purée, or mash flat with a fork.","Whole soft peas, squished slightly: great pincer practice.","Flatten round peas until the pincer grasp is reliable.","Keep a bag of frozen peas; they cook in 3 minutes."],
+["oats","Oats","grain",6,"","Porridge","Cook rolled oats in water, breast milk or formula until soft. Serve thick on a pre-loaded spoon.","Thicker porridge, oat pancakes, baked oat fingers.","Plain oats only; skip flavoured packets with sugar.","Blitz oats into flour for pancakes and to coat slippery foods."],
+["egg","Egg","protein",6,"Egg","Omelette strips or mashed","Hard-boil and mash with breast milk, or cook a thin omelette and cut finger-size strips.","Small omelette pieces or chopped hard-boiled egg.","Top allergen: cook fully, offer in the morning, watch for 2 hours. Then keep it in the diet 2–3 times a week.","Hard-boiled eggs keep 5 days in the fridge. Omelette strips freeze."],
+["peanut","Peanut","protein",6,"Peanut","Thinned peanut butter","Stir ¼ tsp smooth peanut butter into warm porridge or yogurt, or thin it with water.","Spread thinly on toast fingers; ground peanuts in baking.","Never whole peanuts or thick globs of peanut butter. Ask your doctor first if baby has severe eczema or egg allergy.","Buy 100% peanut butter with no salt or sugar."],
+["yogurt","Plain yogurt","dairy",6,"Dairy","Pre-loaded spoon","Plain, full-fat, unsweetened yogurt on a pre-loaded spoon.","As a dip, mixed with fruit, in baking.","Cow's milk as a drink waits until 12 months; yogurt is fine now.","Freeze yogurt-fruit dots as teething treats."],
+["beef","Beef","protein",6,"","Shredded or large strip","Slow-cook until falling apart and purée or shred. Or offer a large strip of tender steak to suck and gnaw.","Minced beef in soft meatballs, finely shredded meat.","Iron-rich: offer often. Remove gristle.","Slow-cook a batch, shred and freeze in portions."],
+["lentils","Red lentils","protein",6,"","Mash or dal","Cook red lentils until mushy. Serve as thick dal or smear on toast later.","Whole cooked lentils, lentil patties, in bolognese.","Iron-rich. Pair with a vitamin C fruit.","Cooked lentils freeze for 3 months."],
+["olive-oil","Olive oil","other",6,"","Mixed in","Stir a drizzle into purées and mashes for healthy fat and calories.","Cook with it; drizzle on bread and vegetables.","","A pantry staple for nearly every recipe."],
+// 7 months
+["mango","Mango","fruit",7,"","Mash or large strip","Mash ripe mango, or offer a large peeled strip.","Soft bite-size cubes.","Use very ripe mango.","Frozen mango chunks blend quickly."],
+["pumpkin","Pumpkin","veg",7,"","Purée or wedges","Roast until soft. Purée or thick peeled wedges.","Soft cubes.","","Pumpkin purée freezes well."],
+["cauliflower","Cauliflower","veg",7,"","Purée or large floret","Steam until soft. Purée or offer large florets.","Small florets; cauliflower rice.","","Freezes well once steamed."],
+["green-beans","Green beans","veg",7,"","Whole steamed beans","Steam whole beans until very soft: easy for little hands to hold.","Cut into short pieces.","Must be soft, never crunchy.","Steam and freeze in bags."],
+["parsnip","Parsnip","veg",7,"","Purée or roasted sticks","Roast or steam until soft. Purée or offer thick sticks.","Soft cubes.","Cut out the woody core.","Roast together with carrots and freeze."],
+["peach","Peach","fruit",7,"","Mash or large half","Peel and mash a ripe peach, or offer a large half (pit removed) to gnaw.","Soft bite-size pieces.","","Frozen peach slices are handy for porridge."],
+["prunes","Prunes","fruit",7,"","Purée","Simmer and purée. Stir a teaspoon into porridge: it helps with constipation.","Finely chopped soaked prunes in baking.","Whole dried fruit is a choking hazard; purée or chop finely.","Prune purée keeps a week in the fridge."],
+["salmon","Salmon","protein",7,"Fish","Large flakes","Bake or steam. Break into large soft flakes, checking carefully for bones.","Smaller flakes, fish cakes.","Fish allergen. Avoid smoked salmon (salty).","Fish cakes freeze well."],
+["chicken","Chicken","protein",7,"","Shredded or drumstick","Shred slow-cooked thigh meat finely, or offer a drumstick with skin, gristle and loose bones removed.","Finely chopped, or in meatballs.","Thigh meat is moister and has more iron.","Poach thighs, shred, freeze in portions."],
+["wheat","Wheat (bread & pasta)","grain",7,"Wheat","Toast fingers or soft pasta","Lightly toasted bread fingers with a spread, or well-cooked pasta like fusilli.","Small pasta, couscous, bread pieces.","Wheat allergen. Choose lower-salt bread.","Freeze sliced bread and toast from frozen."],
+["quinoa","Quinoa","grain",7,"","Mixed in or patties","Rinse well, cook very soft, mix into purées or press into patties.","On its own as pincer practice.","","Cooked quinoa freezes flat in bags."],
+["chickpeas","Chickpeas","protein",7,"","Hummus or mashed","Mash cooked chickpeas, or make hummus to spread on toast.","Whole cooked chickpeas, flattened, or in patties.","Flatten round chickpeas; whole ones are a choking risk.","Use no-salt-added canned, or cook dried and freeze."],
+["spinach","Spinach","veg",7,"","Mixed in","Cook, purée and stir into other foods, or chop finely into omelettes.","In muffins, pasta sauces and risotto.","","Freeze cooked spinach in cubes."],
+["potato","Potato","veg",7,"","Mash or wedges","Mash with olive oil or breast milk, or offer thick roasted wedges without skin.","Soft cubes.","","Mash freezes better with a little fat mixed in."],
+["kiwi","Kiwi","fruit",7,"","Wedges or mashed","Peel a ripe kiwi and cut into halves or wedges, or mash.","Small pieces.","Acidic: a harmless rash around the mouth is common.",""],
+["sesame","Sesame (tahini)","other",7,"Sesame","Thinned tahini","Stir ¼ tsp tahini into yogurt or purées, or spread thinly on toast.","In hummus and dressings; ground seeds sprinkled on food.","Sesame allergen. Only tahini or ground seeds.","A jar of tahini keeps for months."],
+["papaya","Papaya","fruit",7,"","Mash or spear","Scoop out seeds, mash, or offer a ripe spear.","Soft cubes.","","Best fresh."],
+// 8 months
+["blueberries","Blueberries","fruit",8,"","Flattened","Squash each berry flat between your fingers, or cook into a compote.","Still flattened or quartered until 12 months.","Whole round berries are a choking hazard.","Frozen blueberries make quick compote."],
+["strawberries","Strawberries","fruit",8,"","Large whole or mashed","Offer a large hulled strawberry to gnaw, or mash.","Thin slices or small quartered pieces.","Redness around the mouth is usually contact irritation, not allergy.","Mash and freeze with yogurt."],
+["raspberries","Raspberries","fruit",8,"","Whole, soft","Ripe raspberries squish easily: offer whole or mashed into yogurt.","Whole or torn in half.","",""],
+["beetroot","Beetroot","veg",8,"","Purée or wedges","Roast until soft. Purée or offer wedges (expect pink everything).","Grated or in cubes.","Pink stools and urine after beets are normal.","Roasted beet purée freezes."],
+["asparagus","Asparagus","veg",8,"","Whole steamed spear","Steam thick spears until very soft; trim the woody ends.","Short soft pieces.","",""],
+["tofu","Tofu","protein",8,"Soy","Finger strips","Cut firm tofu into finger strips and bake or pan-fry lightly, or mash into purées.","Small cubes.","Soy allergen.","Bake a tray of tofu strips; they keep 4 days."],
+["turkey","Turkey","protein",8,"","Soft meatballs","Make soft meatballs or a mash with minced turkey.","Finely chopped.","","Meatballs freeze for 3 months."],
+["almond","Almond","protein",8,"Tree nut","Thinned almond butter","Stir a little smooth almond butter or ground almonds into porridge or yogurt.","Thinly spread on toast; ground almonds in baking.","Tree nut allergen. Never whole nuts.",""],
+["cod","Cod","protein",8,"Fish","Large flakes","Steam or bake. Break into large flakes, checking for bones.","Smaller flakes, homemade fish fingers.","","Homemade fish fingers freeze."],
+["black-beans","Black beans","protein",8,"","Mashed","Mash cooked beans or blend into a dip.","Whole beans, lightly squashed.","Rinse canned beans to cut sodium.",""],
+["millet","Millet","grain",8,"","Porridge","Cook with extra water until soft and porridge-like.","Fluffy, as a side dish.","","Cooked millet freezes."],
+["barley","Barley","grain",8,"","Porridge or in stews","Cook pearl barley very soft; blend or mix into stews.","In soups and risotto-style dishes.","Contains gluten.","Cook a pot and freeze in portions."],
+["kale","Kale","veg",8,"","Mixed in","Cook until soft and blend into purées or chop finely into eggs.","Baked into muffins, in soups.","Raw kale is too tough; always cook.","Freeze cooked kale in cubes."],
+["cucumber","Cucumber","veg",8,"","Large peeled spear","A large cold peeled spear to gnaw; soothing for sore gums.","Thin half-moons or finely diced.","Offer only large spears at first and stay close.",""],
+["melon","Melon (cantaloupe)","fruit",8,"","Large wedge","Ripe melon in large wedges, rind removed.","Soft bite-size cubes.","",""],
+["ricotta","Ricotta","dairy",8,"Dairy","Spoon or spread","Spoon it, stir it into purées, or spread on toast.","In pancakes and pasta.","Choose pasteurized, lower-salt cheese.",""],
+["cinnamon","Cinnamon","other",8,"","Pinch, mixed in","Add a pinch to porridge, apple or yogurt.","In baking.","Spices add flavour without salt or sugar.",""],
+// 9 months
+["tomato","Tomato","veg",9,"","Sauce or quartered","Cook into a smooth sauce, or quarter cherry tomatoes lengthwise.","Diced ripe tomato; cherry tomatoes always quartered.","Acidic: a mild rash around the mouth is common.","Batch-cook a no-salt tomato sauce and freeze."],
+["bell-pepper","Bell pepper","veg",9,"","Roasted strips","Roast until soft, peel the skin, offer strips.","Finely diced, cooked or raw.","",""],
+["mushrooms","Mushrooms","veg",9,"","Cooked and chopped","Sauté until soft and chop finely or slice thinly.","In sauces, risotto and omelettes.","Always cook mushrooms.",""],
+["eggplant","Eggplant","veg",9,"","Roasted strips or mashed","Roast until creamy. Offer strips or mash into a dip.","Soft cubes.","",""],
+["lamb","Lamb","protein",9,"","Shredded or patties","Slow-cook and shred, or mince into soft patties.","Finely chopped.","Iron-rich.","Patties freeze well."],
+["pork","Pork","protein",9,"","Shredded or patties","Slow-cooked shoulder, finely shredded, or minced into patties.","Finely chopped.","Skip bacon, ham and sausages (salt and nitrates).",""],
+["sardines","Sardines","protein",9,"Fish","Mashed","Canned in water or olive oil with no salt added, mashed with the soft bones.","Mashed on toast.","Great source of omega-3 and calcium.",""],
+["shrimp","Shrimp","protein",9,"Shellfish","Finely chopped","Cook thoroughly and chop finely, or mince into patties.","Small pieces.","Shellfish allergen.",""],
+["cashew","Cashew","protein",9,"Tree nut","Thinned cashew butter","Stir smooth cashew butter into porridge or yogurt.","Thinly spread; ground in baking.","Tree nut allergen. Never whole nuts.",""],
+["mozzarella","Mozzarella","dairy",9,"Dairy","Thin strips or melted","Low-moisture mozzarella in thin strips, or shredded and melted.","Small pieces.","Pasteurized only.",""],
+["watermelon","Watermelon","fruit",9,"","Large stick","Large sticks of seedless watermelon.","Small cubes.","",""],
+["apricot","Apricot","fruit",9,"","Mash or soft pieces","Peel a ripe apricot and mash or cut into soft pieces.","Soft pieces.","Dried apricots only soaked and finely chopped.",""],
+["cherries","Cherries","fruit",9,"","Pitted and quartered","Always pit and quarter.","Still pitted and quartered.","Whole cherries and pits are choking hazards.",""],
+["kidney-beans","Kidney beans","protein",9,"","Mashed or squashed","Use canned or fully cooked beans; mash or squash flat.","In chili and stews.","Undercooked kidney beans are toxic: canned is easiest.",""],
+["brown-rice","Rice","grain",9,"","Sticky balls or porridge","Cook soft and press into small rice balls, or stir into dishes.","In risotto, fried rice and soups.","Rice holds trace arsenic: cook in lots of water, drain, and vary grains.","Cool cooked rice fast; refrigerate within 1 hour and use in a day or freeze."],
+["corn","Corn (polenta)","grain",9,"","Polenta fingers","Offer soft polenta fingers or mashed sweetcorn.","Squashed kernels; a cooked cob to gnaw.","Whole kernels are hard to chew at first.","Set polenta in a tray, cut fingers, freeze."],
+["garlic","Garlic","other",9,"","Cooked, mixed in","Cook into sauces, mashes and meatballs for flavour.","Same.","",""],
+// 10 months
+["grapes","Grapes","fruit",10,"","Quartered lengthwise","Always quarter grapes lengthwise.","Still quartered.","Top choking hazard: never whole until age 4.",""],
+["orange","Orange","fruit",10,"","Segments, membrane off","Remove the membrane and seeds and cut segments into pieces, or offer a large wedge to suck.","Small pieces.","Acidic; a mild rash is common.",""],
+["pineapple","Pineapple","fruit",10,"","Small soft pieces","Ripe pineapple in small soft pieces, or a large core spear to gnaw.","Small pieces.","Acidic; a mild rash is common.",""],
+["fig","Fig","fruit",10,"","Fresh, quartered","Ripe fresh figs cut into quarters.","Pieces.","Dried figs only soaked and finely chopped.",""],
+["dates","Dates","fruit",10,"","Blended or finely chopped","Pit, soak, and blend into porridge or chop finely.","A natural sweetener in baking.","Never whole dates.",""],
+["cabbage","Cabbage","veg",10,"","Cooked and shredded","Cook until soft and shred finely.","In stir-fries and soups.","",""],
+["brussels","Brussels sprouts","veg",10,"","Roasted, shredded","Roast until soft, then shred or quarter.","Small soft pieces.","",""],
+["leek","Leek","veg",10,"","Cooked, mixed in","Sauté until very soft; mix into mash, soup and omelettes.","Same.","",""],
+["onion","Onion","veg",10,"","Cooked, mixed in","Cook until soft and mix into sauces and mashes.","Same.","",""],
+["buckwheat","Buckwheat","grain",10,"","Porridge or pancakes","Cook into porridge or use buckwheat flour for pancakes.","Same.","Gluten-free despite the name.",""],
+["cheddar","Cheddar","dairy",10,"Dairy","Thin slices or grated","Thin slices or grated and melted.","Small pieces.","Mild cheddar; watch salt; avoid firm cubes.",""],
+["trout","Trout","protein",10,"Fish","Large flakes","Bake and flake, checking for bones.","Smaller flakes, fish cakes.","",""],
+["chia","Chia seeds","other",10,"","Soaked","Soak in milk or yogurt until gelled, never dry.","Chia pudding; sprinkled in baking.","Dry chia swells: always soak first.",""],
+["walnut","Walnut","protein",10,"Tree nut","Ground","Finely ground into porridge, yogurt or pesto.","In baking.","Tree nut allergen. Never whole nuts.",""],
+["hemp","Hemp seeds","other",10,"","Sprinkled","Sprinkle hulled hemp seeds on yogurt, porridge or slippery fruit.","Same.","",""],
+["edamame","Edamame","protein",10,"Soy","Mashed or split","Shelled, cooked, then mashed or split in half.","Squashed.","Whole beans are a choking risk.",""],
+["coconut","Coconut","other",10,"","Coconut milk, unsweetened","Full-fat coconut milk in curries; unsweetened desiccated coconut in baking.","Same.","",""],
+// 11 months
+["tuna","Tuna","protein",11,"Fish","Mashed","Canned light tuna in water, no salt added, mashed with yogurt or avocado.","On toast, in patties.","Limit to once a week (mercury). Skip albacore and fresh tuna steaks.",""],
+["white-beans","White beans","protein",11,"","Mashed","Mash cooked white beans with olive oil.","Squashed whole beans.","",""],
+["okra","Okra","veg",11,"","Roasted, sliced","Roast whole until soft; slice into rounds.","Same.","",""],
+["turnip","Turnip","veg",11,"","Mash","Boil until soft and mash with potato.","Soft cubes.","",""],
+["celery","Celery","veg",11,"","Cooked, finely chopped","Cook until soft and chop finely into sauces and soups.","Same.","Stringy: no raw sticks.",""],
+["blackberries","Blackberries","fruit",11,"","Halved or quartered","Halve or quarter ripe blackberries.","Same.","",""],
+["nectarine","Nectarine","fruit",11,"","Soft slices","Ripe nectarine in soft slices, skin on or off.","Small pieces.","",""],
+["lemon","Lemon","fruit",11,"","Squeeze for flavour","Squeeze over vegetables, fish or hummus; let baby lick a wedge.","Same.","",""],
+["goat-cheese","Goat cheese","dairy",11,"Dairy","Spread","Pasteurized soft goat cheese spread on toast.","Same.","Pasteurized only.",""],
+["cumin","Cumin","other",11,"","Pinch, mixed in","A pinch in lentils, beans and meat.","Same.","",""],
+["basil","Basil","other",11,"","Chopped, mixed in","Chop into tomato sauce or blend into pesto.","Same.","",""],
+["pecan","Pecan","protein",11,"Tree nut","Ground","Finely ground into porridge or baking.","Same.","Tree nut allergen. Never whole nuts.",""],
+["ginger","Ginger","other",11,"","Grated, cooked","Grate a little fresh ginger into stir-fries and curries.","Same.","",""],
+["cottage-cheese","Cottage cheese","dairy",11,"Dairy","Spoon","Plain cottage cheese on a spoon or mixed with fruit.","Same.","Choose a lower-sodium brand.",""],
+["dill","Dill","other",11,"","Chopped, mixed in","Chop into yogurt dips, fish and potatoes.","Same.","",""]
+];
+const FOODS = RAW.map(r=>({id:r[0],name:r[1],g:r[2],m:r[3],al:r[4],form:r[5],first:r[6],later:r[7],note:r[8],prep:r[9]}));
+const F = Object.fromEntries(FOODS.map(f=>[f.id,f]));
+const GROUPS = {fruit:"Fruit",veg:"Vegetables",grain:"Grains",protein:"Protein",dairy:"Dairy",other:"Fats, seeds & flavour"};
+const MEALS = ["breakfast","late breakfast","lunch","snack","dinner"];
+
+/* ---------- RECIPES ---------- [id, name, minMonth, meals, ingredients, method, serving, keeps] */
+const RR = [
+["egg-avo","Egg & avocado mash",6,["late breakfast","lunch"],["egg","avocado"],"Hard-boil an egg for 10 minutes. Mash the egg with ripe avocado until smooth.","6–8 mo: smooth mash on a pre-loaded spoon. 9 mo+: chunkier, spread on toast.","Best fresh."],
+["avo-banana","Avocado & banana mash",6,["late breakfast","snack"],["avocado","banana"],"Mash equal parts ripe avocado and banana with a fork.","Smooth for first tastes; thicker as baby gets used to texture.","Best fresh."],
+["sp-carrot","Sweet potato & carrot purée",6,["lunch","dinner"],["sweet-potato","carrot","olive-oil"],"Steam both until very soft. Blend with a drizzle of olive oil and a splash of cooking water.","6 mo: smooth. 8 mo+: mash with a fork for texture.","Freeze in cubes, 3 months."],
+["apple-pear-oats","Apple & pear porridge",6,["breakfast"],["oats","apple","pear"],"Cook oats in water or milk feed. Stir in stewed apple and pear purée.","Thick enough to stay on a pre-loaded spoon.","Fridge 2 days; fruit purée freezes."],
+["pb-oats","Peanut butter banana porridge",6,["breakfast"],["oats","peanut","banana"],"Cook oats. Stir in ¼–½ tsp smooth peanut butter and mashed banana while warm so it melts in.","Keep it smooth; no lumps of peanut butter.","Fridge 2 days."],
+["pear-yogurt","Pear yogurt swirl",6,["late breakfast","snack"],["yogurt","pear"],"Swirl stewed pear purée into plain full-fat yogurt.","Pre-loaded spoon.","Make fresh."],
+["zuc-omelette","Zucchini omelette fingers",6,["breakfast","lunch"],["egg","zucchini","olive-oil"],"Whisk 1 egg with 2 tbsp grated zucchini. Cook in a little olive oil until fully set. Cut into strips.","6–8 mo: finger-size strips. 9 mo+: small squares.","Fridge 3 days; freezes."],
+["beef-sp","Beef & sweet potato mash",6,["lunch","dinner"],["beef","sweet-potato","olive-oil"],"Slow-cook or simmer minced beef until very tender. Blend with roasted sweet potato and olive oil.","6–8 mo: blended smooth. 9 mo+: mashed with soft pieces.","Freeze in portions, 3 months."],
+["lentil-dal","Red lentil & carrot dal",6,["lunch","dinner"],["lentils","carrot","olive-oil"],"Simmer ½ cup red lentils with 1 grated carrot in 1½ cups water for 20 minutes until mushy. Stir in olive oil.","Thick dal on a spoon; 9 mo+ scoop with toast.","Freezes 3 months."],
+["broc-pea","Broccoli & pea smash",6,["lunch","dinner"],["broccoli","peas","olive-oil"],"Steam broccoli and peas until soft. Mash with olive oil.","Smooth to start, chunkier later.","Freeze in cubes."],
+["banana-pancakes","Banana oat pancakes",6,["breakfast","late breakfast"],["banana","oats","egg"],"Blend 1 banana, 1 egg and 4 tbsp oats. Cook small pancakes on a lightly oiled pan until cooked through.","6–8 mo: cut into strips. 9 mo+: small pieces.","Freeze between baking paper; reheat in toaster."],
+["salmon-cakes","Salmon & potato cakes",7,["lunch","dinner"],["salmon","potato","egg"],"Mix flaked cooked salmon, mashed potato and beaten egg. Shape small patties and bake at 200°C for 15–18 minutes.","7–8 mo: whole soft patty to hold. 9 mo+: pieces.","Freeze up to 2 months."],
+["chicken-quinoa","Chicken, pumpkin & quinoa",7,["dinner"],["chicken","pumpkin","quinoa","olive-oil"],"Mix shredded poached chicken thigh, roasted pumpkin and cooked quinoa with olive oil. Blend or mash.","7–8 mo: mashed. 9 mo+: as a loose pilaf.","Freezes 3 months."],
+["hummus","Hummus & toast fingers",7,["lunch","snack"],["chickpeas","sesame","olive-oil","wheat"],"Blend chickpeas, 1 tsp tahini, olive oil and water until smooth. Spread thinly on toast fingers.","Toast fingers lightly toasted, crusts off.","Hummus keeps 3 days in the fridge."],
+["mango-yogurt","Mango yogurt",7,["late breakfast","snack"],["mango","yogurt"],"Stir mashed ripe mango into plain yogurt.","Pre-loaded spoon.","Make fresh; freeze as dots for teething."],
+["avo-toast","Avocado toast fingers",7,["breakfast","late breakfast"],["wheat","avocado"],"Toast bread lightly, spread with mashed avocado, cut into fingers.","Fingers at 7–8 mo; small squares from 9 mo.","Best fresh."],
+["egg-muffins","Spinach & potato egg muffins",7,["breakfast","snack"],["egg","spinach","potato"],"Whisk 3 eggs, stir in chopped cooked spinach and diced cooked potato. Bake in a mini muffin tin at 180°C for 15 minutes.","Halved muffins to hold; pieces from 9 mo.","Freeze 2 months."],
+["blueberry-yogurt","Blueberry yogurt",8,["late breakfast","snack"],["blueberries","yogurt"],"Simmer blueberries 5 minutes until burst, mash, swirl into yogurt.","Always mashed or flattened berries.","Compote keeps 4 days."],
+["tofu-stirfry","Soft tofu & veg with sesame",8,["dinner"],["tofu","broccoli","carrot","sesame"],"Pan-fry tofu strips until golden. Steam broccoli and carrot until soft. Toss with a little tahini thinned with water.","Strips and large florets at 8 mo; small pieces from 9 mo.","Fridge 2 days."],
+["cod-mash","Cod with pea & potato mash",8,["dinner"],["cod","peas","potato","olive-oil"],"Steam cod for 8 minutes. Mash potato and peas with olive oil and serve the flaked fish on top.","Large boneless flakes; mash on a spoon.","Mash freezes; cook fish fresh."],
+["turkey-meatballs","Turkey & apple meatballs",8,["lunch","dinner"],["turkey","apple","oats"],"Mix minced turkey, grated apple and 2 tbsp oats. Roll small balls and bake at 200°C for 15–18 minutes until cooked through.","8 mo: squash a meatball slightly to hold. 9 mo+: quartered.","Freeze 3 months."],
+["almond-toast","Almond butter banana toast",8,["breakfast","snack"],["almond","banana","wheat"],"Spread a thin layer of almond butter on toast and top with mashed banana.","Thin spread only; cut into fingers.","Best fresh."],
+["bean-sp","Black bean & sweet potato smash",8,["lunch"],["black-beans","sweet-potato","avocado"],"Mash rinsed black beans with roasted sweet potato. Serve with avocado.","Mash for 8 mo; a quesadilla filling later.","Bean mash freezes."],
+["ricotta-toast","Ricotta & strawberry toast",8,["late breakfast","snack"],["ricotta","strawberries","wheat"],"Spread ricotta on toast and top with mashed strawberries.","Fingers; 9 mo+ small squares.","Best fresh."],
+["millet-peach","Millet & peach porridge",8,["breakfast"],["millet","peach"],"Cook millet with 4 parts water for 25 minutes until soft. Stir in mashed peach.","Thick on a spoon.","Fridge 2 days."],
+["baked-apple","Cinnamon apple & yogurt",8,["late breakfast","snack"],["apple","cinnamon","yogurt"],"Bake apple slices with a pinch of cinnamon at 180°C for 20 minutes until soft. Serve with yogurt.","Soft wedges or mashed.","Baked apple keeps 3 days."],
+["beet-hummus","Beet hummus",8,["lunch","snack"],["beetroot","chickpeas","sesame","olive-oil"],"Blend roasted beetroot, chickpeas, tahini and olive oil until smooth.","As a dip for steamed veg or toast.","Fridge 3 days; freezes."],
+["lentil-bolognese","Lentil bolognese",9,["dinner"],["lentils","tomato","carrot","garlic","olive-oil","wheat"],"Soften garlic and grated carrot in olive oil. Add red lentils, chopped tomatoes and water; simmer 25 minutes. Serve with soft pasta.","Fusilli at 9 mo; small pasta shapes later.","Sauce freezes 3 months."],
+["shrimp-rice","Shrimp & pea fried rice",9,["dinner"],["shrimp","brown-rice","peas","egg","bell-pepper"],"Cook finely chopped shrimp and diced pepper in oil. Add cooked rice, peas and a beaten egg; stir until the egg sets.","Squash into small balls for easier grabbing.","Use within a day; don't reheat rice twice."],
+["pork-patties","Pork & apple patties",9,["lunch","dinner"],["pork","apple","garlic"],"Mix minced pork, grated apple and a little garlic. Shape small patties and pan-fry until cooked through.","Strips or small pieces.","Freeze 3 months."],
+["polenta-fingers","Polenta & mozzarella fingers",9,["lunch","snack"],["corn","mozzarella","olive-oil"],"Cook polenta, stir in grated mozzarella, set in a tray, cut fingers and bake with a little olive oil until crisp outside.","Fingers to hold.","Freeze 2 months."],
+["zuc-corn-fritters","Zucchini & corn fritters",9,["lunch","snack"],["zucchini","corn","egg","wheat"],"Mix grated zucchini (squeezed dry), sweetcorn, 1 egg and 3 tbsp flour. Cook spoonfuls in a pan until set.","Halved fritters to hold.","Freeze 2 months."],
+["lamb-stew","Lamb & barley stew",10,["dinner"],["lamb","barley","carrot","parsnip","onion"],"Brown diced lamb, add onion, carrot, parsnip, barley and water. Simmer 1½ hours until tender.","Shred meat finely; mash veg slightly.","Freezes 3 months."],
+["frittata","Broccoli & cheddar frittata",10,["breakfast","lunch"],["egg","broccoli","cheddar"],"Whisk 4 eggs, add chopped steamed broccoli and grated cheddar. Bake at 180°C for 20 minutes until fully set.","Fingers or small squares.","Fridge 3 days; freezes."],
+["chia-oats","Blueberry chia overnight oats",10,["breakfast"],["oats","chia","yogurt","blueberries"],"Mix oats, 1 tsp chia, yogurt and a splash of milk feed. Refrigerate overnight. Top with mashed blueberries.","Spoon or pre-loaded spoon.","Fridge 2 days."],
+["trout-leek","Trout, leek & potato mash",10,["dinner"],["trout","leek","potato","olive-oil"],"Bake trout. Soften leek in olive oil and mash with potato. Flake trout on top.","Boneless flakes and mash.","Mash freezes; fish fresh."],
+["curry","Chickpea & cauliflower coconut curry",10,["dinner"],["chickpeas","cauliflower","coconut","onion","garlic","spinach"],"Soften onion and garlic, add cauliflower florets, chickpeas and coconut milk. Simmer 15 minutes, stir in spinach.","Mash chickpeas; serve with rice.","Freezes 3 months."],
+["cashew-bites","Cashew date oat bites",10,["snack"],["oats","cashew","dates"],"Blend oats, cashew butter and soaked dates into a dough. Flatten into small discs (not balls).","Flat discs, never round balls.","Fridge 5 days; freezes."],
+["pineapple-cottage","Pineapple cottage cheese",11,["late breakfast","snack"],["cottage-cheese","pineapple"],"Mix cottage cheese with small pieces of ripe pineapple.","Spoon or fingers.","Make fresh."],
+["mushroom-risotto","Mushroom & spinach risotto",10,["dinner"],["brown-rice","mushrooms","spinach","onion","cheddar"],"Soften onion and finely chopped mushrooms, add rice and water gradually until creamy. Stir in spinach and a little cheddar.","Spoon, or pinch small clumps.","Use within a day."],
+["raspberry-pancakes","Raspberry yogurt pancakes",8,["breakfast"],["wheat","egg","yogurt","raspberries"],"Mix 4 tbsp flour, 1 egg and 3 tbsp yogurt. Cook small pancakes and top with mashed raspberries.","Strips or small pieces.","Freeze pancakes 2 months."],
+["tuna-beans","Tuna & white bean mash",11,["lunch"],["tuna","white-beans","lemon","olive-oil"],"Mash tuna and white beans with olive oil and a squeeze of lemon.","On toast or a spoon.","Fridge 1 day."],
+["pesto-pasta","Walnut & basil pesto pasta",11,["dinner"],["wheat","basil","walnut","olive-oil","garlic"],"Blend basil, ground walnuts, a little garlic and olive oil. Toss with soft pasta.","Short pasta shapes.","Pesto freezes in cubes."],
+["edamame-toast","Edamame smash toast",11,["lunch"],["edamame","wheat","lemon"],"Mash cooked shelled edamame with lemon and olive oil; spread on toast.","Fingers or small squares.","Best fresh."],
+["kale-bean-soup","Kale & white bean soup",11,["lunch","dinner"],["kale","white-beans","leek","carrot","olive-oil"],"Soften leek and carrot in olive oil, add beans and water, simmer 15 minutes, add chopped kale, blend partly.","Thick soup with soft pieces; dip toast.","Freezes 3 months."],
+["lamb-patties","Cumin lamb patties with cucumber dip",11,["lunch","dinner"],["lamb","cumin","yogurt","cucumber","dill"],"Mix minced lamb with a pinch of cumin, shape patties and cook through. Stir grated cucumber and dill into yogurt for dipping.","Strips of patty to dip.","Patties freeze 3 months."]
+];
+/* ---------- SOURCES ---------- */
+const SOURCES = [
+ {id:"aap",org:"American Academy of Pediatrics (HealthyChildren.org)",title:"Starting Solid Foods",year:"",url:"https://www.healthychildren.org/English/ages-stages/baby/feeding-nutrition/Pages/Starting-Solid-Foods.aspx",for:"Starting at about 6 months, signs of readiness, no required order of first foods, building toward a varied diet."},
+ {id:"who",org:"World Health Organization",title:"WHO Guideline for complementary feeding of infants and young children 6–23 months of age",year:"2023",url:"https://www.who.int/publications/i/item/9789240081864",for:"Starting solids at 6 months while milk feeds continue; daily meat, fish or eggs every day; no sweetened milks."},
+ {id:"nhs",org:"NHS (UK)",title:"Your baby's first solid foods",year:"",url:"https://www.nhs.uk/baby/weaning-and-feeding/babys-first-solid-foods/",for:"Readiness signs, starting with small amounts, gagging vs choking, moving from purées to mashed, lumpy and finger foods, early foods like parsnip, sweet potato, carrot, banana and avocado."},
+ {id:"nhsavoid",org:"NHS (UK)",title:"Foods to avoid giving babies and young children",year:"",url:"https://www.nhs.uk/baby/weaning-and-feeding/foods-to-avoid-giving-babies-and-young-children/",for:"No honey before 1 year, no added salt, no whole nuts under 5 (crushed, ground or smooth nut butter from about 6 months)."},
+ {id:"niaid",org:"Togias A, et al. NIAID-sponsored expert panel",title:"Addendum guidelines for the prevention of peanut allergy in the United States. J Allergy Clin Immunol 2017;139:29–44. doi:10.1016/j.jaci.2016.10.010",year:"2017",url:"https://www.niaid.nih.gov/sites/default/files/addendum-peanut-allergy-prevention-guidelines.pdf",for:"Introducing peanut early in infancy; extra steps (talk to your doctor) for babies with severe eczema or egg allergy."},
+ {id:"leap",org:"Du Toit G, et al. (LEAP study)",title:"Randomized trial of peanut consumption in infants at risk for peanut allergy. N Engl J Med 2015;372:803–813",year:"2015",url:"https://pubmed.ncbi.nlm.nih.gov/25705822/",for:"The trial showing that eating peanut early, and regularly, greatly lowered peanut allergy in high-risk infants."},
+ {id:"dga",org:"USDA & HHS",title:"Dietary Guidelines for Americans, 2020–2025 (first edition with birth-to-24-months guidance; a 2025–2030 edition has since been released)",year:"2020",url:"https://www.dietaryguidelines.gov/",for:"Introducing allergens (egg, peanut, dairy, tree nuts, wheat, shellfish, fish, soy) together with other first foods; no evidence that delaying them prevents allergy; no added sugar under 2."},
+ {id:"cdcchoke",org:"Centers for Disease Control and Prevention",title:"Choking Hazards (Infant and Toddler Nutrition)",year:"",url:"https://www.cdc.gov/infant-toddler-nutrition/foods-and-drinks/choking-hazards.html",for:"Foods that are choking hazards and how to make them safer (cutting, cooking soft, flattening round foods)."},
+ {id:"aapchoke",org:"American Academy of Pediatrics (HealthyChildren.org)",title:"Choking Prevention",year:"",url:"https://www.healthychildren.org/English/health-issues/injuries-emergencies/Pages/Choking-Prevention.aspx",for:"Foods that commonly cause choking, such as thick chunks of nut butter and chunks of cheese."},
+ {id:"cdcavoid",org:"Centers for Disease Control and Prevention",title:"Foods and Drinks to Avoid or Limit",year:"",url:"https://www.cdc.gov/infant-toddler-nutrition/foods-and-drinks/foods-and-drinks-to-avoid-or-limit.html",for:"Honey, added sugars and other foods and drinks to avoid or limit before age 2."},
+ {id:"fish",org:"U.S. EPA & FDA",title:"Advice about Eating Fish and Shellfish",year:"2021",url:"https://www.epa.gov/choose-fish-and-shellfish-wisely/epa-fda-advice-about-eating-fish-and-shellfish",for:"Choosing low-mercury 'Best Choices' fish (salmon, cod, sardines, trout, canned light tuna) for children."},
+ {id:"arsenic",org:"U.S. Food and Drug Administration",title:"Final guidance: action level for inorganic arsenic in infant rice cereals",year:"2020",url:"https://www.fda.gov/food/hfp-constituent-updates/fda-issues-final-guidance-industry-action-level-inorganic-arsenic-infant-rice-cereals",for:"Arsenic in rice, and using oats, barley and other grains as well as rice."},
+ {id:"ss",org:"Solid Starts",title:"First Foods® Database",year:"",url:"https://solidstarts.com/foods/",for:"For comparison only: detailed serving guides for each food by age. The serving notes in this planner follow the same baby-led principles but were not checked against it food by food."}
+];
+SOURCES.forEach((s,i)=>s.n=i+1);
+const S=Object.fromEntries(SOURCES.map(s=>[s.id,s]));
+const FISH=["salmon","cod","sardines","trout","tuna"];
+function srcFor(f){const k=["aap","nhs"];
+  if(f.al){k.push("dga");if(["Peanut","Egg"].includes(f.al))k.push("niaid");if(f.id==="peanut")k.push("leap")}
+  if(f.al==="Tree nut"||f.id==="peanut")k.push("nhsavoid");
+  if(FISH.includes(f.id))k.push("fish");
+  if(f.id==="brown-rice")k.push("arsenic");
+  if(/chok|never whole|whole round|raw|quarter/i.test(f.note+" "+f.form))k.push("cdcchoke","aapchoke");
+  if(f.id==="yogurt")k.push("cdcavoid");
+  return [...new Set(k)].map(x=>S[x]);}
+function sourcesHTML(print){
+  return `<h2 id="sources">Sources</h2>
+  <p class="small">The month each food appears in is a suggested pace written for this planner, not an official rule. Health authorities say that from about 6 months most foods can be offered in any order, with allergens included early. Serving forms by age follow common baby-led feeding practice. Recipes are original. The safety and allergen rules come from the sources below.</p>
+  <ol class="srclist">${SOURCES.map(s=>`<li><b>${esc(s.org)}</b>. ${esc(s.title)}${s.year&&!s.title.includes(s.year)?" ("+s.year+")":""}. ${print?`<span class="url">${esc(s.url)}</span>`:`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.url.replace(/^https:\/\/(www\.)?/,"").replace(/\/$/,""))}</a>`}<br><span class="muted small">Supports: ${esc(s.for)}</span></li>`).join("")}</ol>
+  <p class="small muted">Links located November 2026. Health pages change: check the live page for the current wording.</p>`;}
+
+const RECIPES = RR.map(r=>({id:r[0],name:r[1],m:r[2],meals:r[3],ings:r[4],how:r[5],serve:r[6],keeps:r[7]}));
+
+const RHYTHM = [
+  [6,"1 meal","late breakfast","Start with one meal about an hour after a milk feed. From a few tastes up to 2–3 tbsp. Milk is still the main food."],
+  [7,"2 meals","breakfast · lunch","Add a second meal. Offer water in an open or straw cup with meals."],
+  [8,"3 meals","breakfast · lunch · dinner","Move to three meals as appetite grows. Mix purées with soft finger foods."],
+  [9,"3 meals","breakfast · lunch · dinner","Pincer grasp develops: smaller pieces, more variety and textures."],
+  [10,"3 meals + 1 snack","breakfast · lunch · snack · dinner","Add an afternoon snack. Family meals with no added salt."],
+  [11,"3 meals + 2 snacks","breakfast · late breakfast · lunch · snack · dinner","Close to the toddler rhythm used after the first birthday."]
+];
+const SLOTS = {6:["late breakfast"],7:["breakfast","lunch"],8:["breakfast","lunch","dinner"],9:["breakfast","lunch","dinner"],10:["breakfast","lunch","snack","dinner"],11:["breakfast","late breakfast","lunch","snack","dinner"]};
+
+/* ---------- DATES ---------- */
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const addMonths=(d,n)=>{const x=new Date(d);const day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+n);const last=new Date(x.getFullYear(),x.getMonth()+1,0).getDate();x.setDate(Math.min(day,last));return x};
+const ageMonths=(b,d)=>{let m=(d.getFullYear()-b.getFullYear())*12+(d.getMonth()-b.getMonth());if(d.getDate()<b.getDate())m--;return m};
+const fmt=(d,o)=>d.toLocaleDateString(undefined,o||{weekday:"short",day:"numeric",month:"short"});
+const TODAY=iso(new Date());
+
+/* ---------- STATE ---------- */
+const LS="first100-planner-v1";
+function defaults(){const b=addDays(addMonths(new Date(),-5),-15);return {birth:iso(b),start:iso(addMonths(b,6)),done:{}}}
+function normalize(d){const x=defaults();if(d&&typeof d==="object"){if(/^\d{4}-\d\d-\d\d$/.test(d.birth))x.birth=d.birth;if(/^\d{4}-\d\d-\d\d$/.test(d.start))x.start=d.start;if(d.done&&typeof d.done==="object")for(const k in d.done)if(F[k])x.done[k]=String(d.done[k]).slice(0,10)}return x}
+let state;try{state=normalize(JSON.parse(localStorage.getItem(LS)))}catch(e){state=defaults()}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}}
+
+/* ---------- SCHEDULE ---------- */
+let SCHED={}, PLAN_END;
+function buildSchedule(){
+  SCHED={};const start=parse(state.start);const seen=new Set();
+  for(let m=6;m<=11;m++){
+    const list=FOODS.filter(f=>f.m===m);
+    const w=list.map(f=>{const isNew=f.al&&!seen.has(f.al);if(f.al)seen.add(f.al);return isNew?3:1.5});
+    const tot=w.reduce((a,b)=>a+b,0);const ws=Math.round((m-6)*30.4);let cum=0,last=-1;
+    list.forEach((f,i)=>{let d=ws+Math.floor(cum/tot*30);if(d<=last)d=last+1;SCHED[f.id]=iso(addDays(start,d));last=d;cum+=w[i]});
+  }
+  PLAN_END=addDays(start,183);
+}
+const byDate=()=>{const o={};for(const f of FOODS){(o[SCHED[f.id]]=o[SCHED[f.id]]||[]).push(f)}return o};
+
+/* ---------- HELPERS ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const isDone=id=>!!state.done[id];
+const doneCount=()=>Object.keys(state.done).length;
+const readyNow=r=>r.ings.every(isDone);
+let ui={view:"calendar",calIdx:null,weekOff:null,fMonth:"all",fGroup:"all",fq:"",rMeal:"all",rReady:false};
+try{Object.assign(ui,JSON.parse(localStorage.getItem(LS+"-ui"))||{})}catch(e){}
+function saveUI(){try{localStorage.setItem(LS+"-ui",JSON.stringify(ui))}catch(e){}}
+
+function toggle(id,on){
+  if(on)state.done[id]=TODAY;else delete state.done[id];
+  saveLocal();queueRemote();renderAll();
+  if(on){const unlocked=RECIPES.filter(r=>r.ings.includes(id)&&readyNow(r));if(unlocked.length)toast(F[id].name+" ticked off. New recipe ready: "+unlocked.map(r=>r.name).join(", "));else toast(F[id].name+" ticked off");}
+}
+let tt;function toast(msg){let t=document.querySelector(".toast");if(!t){t=document.createElement("div");t.className="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=msg;clearTimeout(tt);tt=setTimeout(()=>t.remove(),3200)}
+
+function fitem(f){
+  const d=isDone(f.id);
+  return `<div class="fitem g g-${f.g}${d?" done":""}"><input type="checkbox" id="c-${f.id}-${Math.random().toString(36).slice(2,7)}" data-tick="${f.id}" ${d?"checked":""} aria-label="Introduced ${esc(f.name)}"><button data-food="${f.id}">${esc(f.name)}${f.al?' <span class="al" title="Allergen">●</span>':""}<span class="how">${esc(f.form)}</span></button></div>`;
+}
+
+/* ---------- RENDER: HEADER ---------- */
+function renderHeader(){
+  $("birth").value=state.birth;$("start").value=state.start;
+  const n=doneCount();$("count").innerHTML=n+"<small> / 100</small>";
+  $("bar").innerHTML=Object.keys(GROUPS).map(g=>{const c=FOODS.filter(f=>f.g===g&&isDone(f.id)).length;return `<span class="g g-${g}" style="width:${c}%;background:var(--c)"></span>`}).join("");
+  $("legend").innerHTML=Object.keys(GROUPS).map(g=>{const all=FOODS.filter(f=>f.g===g);const c=all.filter(f=>isDone(f.id)).length;return `<span class="g g-${g}"><i class="dot"></i>${GROUPS[g]} ${c}/${all.length}</span>`}).join("");
+  const nx=FOODS.filter(f=>!isDone(f.id)).sort((a,b)=>SCHED[a.id]<SCHED[b.id]?-1:1)[0];
+  $("next").innerHTML=nx?`<span class="label">Next new food</span><br><b>${esc(nx.name)}</b> · ${esc(fmt(parse(SCHED[nx.id])))}`:"<b>All 100 foods introduced!</b>";
+}
+
+/* ---------- RENDER: CALENDAR ---------- */
+function calMonths(){const s=parse(state.start);const out=[];let d=new Date(s.getFullYear(),s.getMonth(),1);while(d<=PLAN_END){out.push(new Date(d));d=new Date(d.getFullYear(),d.getMonth()+1,1)}return out}
+function renderCalendar(){
+  const months=calMonths();const bd=byDate();const birth=parse(state.birth);
+  if(ui.calIdx==null||ui.calIdx>=months.length){const t=new Date();const i=months.findIndex(m=>m.getFullYear()===t.getFullYear()&&m.getMonth()===t.getMonth());ui.calIdx=i<0?0:i}
+  const m=months[ui.calIdx];const first=new Date(m.getFullYear(),m.getMonth(),1);const lead=(first.getDay()+6)%7;const dim=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+  const mid=new Date(m.getFullYear(),m.getMonth(),15);const age=ageMonths(birth,mid);
+  let cells="";["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(d=>cells+=`<div class="dow">${d}</div>`);
+  let agenda="";
+  for(let i=0;i<lead;i++)cells+=`<div class="day out" aria-hidden="true"></div>`;
+  for(let day=1;day<=dim;day++){
+    const d=new Date(m.getFullYear(),m.getMonth(),day);const k=iso(d);const foods=bd[k]||[];
+    const inPlan=d>=parse(state.start)&&d<=PLAN_END;
+    const bday=day===birth.getDate()||(birth.getDate()>dim&&day===dim)?`<span class="bday">${ageMonths(birth,d)} mo</span>`:"";
+    cells+=`<div class="day${inPlan?"":" out"}${k===TODAY?" today":""}"><div class="num"><span>${day}</span>${bday}</div>${foods.map(fitem).join("")}</div>`;
+    if(foods.length||k===TODAY||bday)agenda+=`<div class="arow${k===TODAY?" today":""}"><div class="d">${esc(fmt(d,{weekday:"short",day:"numeric"}))}${bday?"<br>"+bday:""}</div><div class="fl">${foods.map(fitem).join("")||'<span class="muted small">No new food</span>'}</div></div>`;
+  }
+  const monthFoods=Object.entries(bd).filter(([k])=>{const d=parse(k);return d.getMonth()===m.getMonth()&&d.getFullYear()===m.getFullYear()}).flatMap(([,v])=>v);
+  const md=monthFoods.filter(f=>isDone(f.id)).length;
+  $("view-calendar").innerHTML=`
+  <div class="calhead">
+    <button class="btn" data-cal="-1" ${ui.calIdx===0?"disabled":""} aria-label="Previous month">←</button>
+    <h2>${esc(m.toLocaleDateString(undefined,{month:"long",year:"numeric"}))}</h2>
+    <button class="btn" data-cal="1" ${ui.calIdx===months.length-1?"disabled":""} aria-label="Next month">→</button>
+    <span class="muted small">Baby about ${Math.max(age,0)} months · ${md}/${monthFoods.length} new foods done this month</span>
+    <span class="grow" style="flex:1"></span>
+    <span class="legend"><span><span class="al" style="color:var(--warn)">●</span> allergen: offer in the morning, then pause new foods for 2 days</span></span>
+  </div>
+  <div class="cal">${cells}</div>
+  <div class="agenda">${agenda}</div>
+  <p class="muted small">Tick a food once baby has tried it. Tap a food name for how to serve it. Keep re-offering earlier foods: most babies need 8–15 tries to accept a new taste.</p>`;
+}
+
+/* ---------- RENDER: FOODS ---------- */
+function foodCard(f){
+  const d=isDone(f.id);const uses=RECIPES.filter(r=>r.ings.includes(f.id));
+  return `<div class="fcard g g-${f.g}${d?" done":""}">
+    <input type="checkbox" id="fc-${f.id}" data-tick="${f.id}" ${d?"checked":""} aria-label="Introduced ${esc(f.name)}">
+    <details><summary><div class="nm"><b>${esc(f.name)}</b><span class="chip form">${esc(f.form)}</span>${f.al?`<span class="chip allergen">${esc(f.al)} allergen</span>`:""}</div>
+    <div class="sub">${f.m} months · planned ${esc(fmt(parse(SCHED[f.id])))}${d?" · introduced "+esc(fmt(parse(state.done[f.id]))):""} · <span class="more">How to serve ▾</span></div></summary>
+    ${guideHTML(f,uses)}</details></div>`;
+}
+function guideHTML(f,uses){
+  return `<div class="guide">
+    <p><span class="k">First servings (${f.m} mo):</span> ${esc(f.first)}</p>
+    ${f.m<9?`<p><span class="k">From 9 months:</span> ${esc(f.later)}</p>`:`<p><span class="k">As baby gets older:</span> ${esc(f.later)}</p>`}
+    ${f.note?`<p class="note">${esc(f.note)}</p>`:""}
+    ${f.prep?`<p><span class="k">Prep:</span> ${esc(f.prep)}</p>`:""}
+    ${uses&&uses.length?`<p class="small muted"><span class="k">Used in:</span> ${uses.map(r=>esc(r.name)).join(", ")}</p>`:""}
+    <p class="small muted"><span class="k">Sources:</span> ${srcFor(f).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.org+": "+s.title)}">[${s.n}]</a>`).join(" ")} <span>(see Sources below)</span></p>
+  </div>`;
+}
+function renderFoods(){
+  const q=ui.fq.trim().toLowerCase();
+  const list=FOODS.filter(f=>(ui.fMonth==="all"||f.m==ui.fMonth)&&(ui.fGroup==="all"||f.g===ui.fGroup)&&(!q||f.name.toLowerCase().includes(q)));
+  let body="";
+  for(let m=6;m<=11;m++){const l=list.filter(f=>f.m===m);if(!l.length)continue;const dn=l.filter(f=>isDone(f.id)).length;
+    body+=`<div class="monthblock"><h2>${m} months <small>${dn}/${l.length} introduced</small></h2><div class="flist">${l.map(foodCard).join("")}</div></div>`}
+  $("view-foods").innerHTML=`<div class="toolbar">
+    <div class="seg" role="group" aria-label="Month">${["all",6,7,8,9,10,11].map(v=>`<button data-fmonth="${v}" aria-pressed="${ui.fMonth==v}">${v==="all"?"All months":v+" mo"}</button>`).join("")}</div>
+    <div class="seg" role="group" aria-label="Food group">${["all",...Object.keys(GROUPS)].map(g=>`<button data-fgroup="${g}" aria-pressed="${ui.fGroup===g}">${g==="all"?"All groups":GROUPS[g]}</button>`).join("")}</div>
+    <input class="search" id="fsearch" type="search" placeholder="Search foods" value="${esc(ui.fq)}" aria-label="Search foods">
+  </div>${body||'<p class="muted">No foods match.</p>'}`;
+}
+
+/* ---------- RENDER: RECIPES ---------- */
+function recipeCard(r,{print=false}={}){
+  const have=r.ings.filter(isDone).length;const ok=have===r.ings.length;const miss=r.ings.filter(i=>!isDone(i)).map(i=>F[i].name);
+  return `<article class="${print?"rp":"rcard"+(ok?"":" locked")}">
+    <h3>${print?(ok?"☑ ":"☐ "):""}${esc(r.name)}</h3>
+    <div class="meta">${r.meals.map(m=>`<span class="chip meal">${esc(m)}</span>`).join("")}<span class="chip form">from ${r.m} mo</span></div>
+    <ul class="ings">${r.ings.map(i=>`<li class="${isDone(i)?"have":""}">${esc(F[i].name)}</li>`).join("")}</ul>
+    <p>${esc(r.how)}</p>
+    <p class="small"><b>Serve:</b> ${esc(r.serve)}</p>
+    <p class="small muted"><b>Prep &amp; storage:</b> ${esc(r.keeps)}</p>
+    ${print?"":`<div class="status ${ok?"ok":"no"}">${ok?"Ready: all ingredients introduced":"Needs "+esc(miss.join(", "))}</div>`}
+  </article>`;
+}
+function renderRecipes(){
+  let list=RECIPES.filter(r=>(ui.rMeal==="all"||r.meals.includes(ui.rMeal))&&(!ui.rReady||readyNow(r)));
+  list.sort((a,b)=>(readyNow(b)-readyNow(a))||(a.m-b.m));
+  const ready=RECIPES.filter(readyNow).length;
+  $("view-recipes").innerHTML=`<div class="toolbar">
+    <div class="seg" role="group" aria-label="Meal">${["all",...MEALS].map(m=>`<button data-rmeal="${m}" aria-pressed="${ui.rMeal===m}">${m==="all"?"All meals":m[0].toUpperCase()+m.slice(1)}</button>`).join("")}</div>
+    <label class="small"><input type="checkbox" id="rready" ${ui.rReady?"checked":""}> Only recipes I can make now</label>
+    <span class="muted small">${ready} of ${RECIPES.length} recipes unlocked</span></div>
+  <p class="muted small" style="margin-top:0">A recipe unlocks once every ingredient in it has been introduced on its own. Breast milk, formula and water are always allowed.</p>
+  <div class="rgrid">${list.map(r=>recipeCard(r)).join("")||'<p class="muted">No recipes match yet. Tick off more foods to unlock them.</p>'}</div>`;
+}
+
+/* ---------- RENDER: WEEK ---------- */
+function weekStart(off){const s=parse(state.start);const base=new Date()<s||new Date()>PLAN_END?s:new Date();const mon=addDays(base,-((base.getDay()+6)%7));return addDays(mon,7*off)}
+function renderWeek(){
+  if(ui.weekOff==null)ui.weekOff=0;
+  const ws=weekStart(ui.weekOff);const birth=parse(state.birth);const bd=byDate();
+  const readyBy=(r,k)=>r.ings.every(i=>isDone(i)||SCHED[i]<k);
+  let days="";const newFoods=[];const used=new Map();
+  for(let i=0;i<7;i++){
+    const d=addDays(ws,i);const k=iso(d);const age=Math.min(Math.max(ageMonths(birth,d),6),11);
+    const foods=bd[k]||[];newFoods.push(...foods);
+    const slots=d<parse(state.start)?[]:SLOTS[age];
+    const slotHTML=slots.map((s,si)=>{
+      if(si===0&&foods.length)return `<div class="slot"><span class="label">${esc(s)}</span><span class="r">New: ${foods.map(f=>esc(f.name)).join(" + ")}</span><span class="small muted">offer on its own, plus a familiar food</span></div>`;
+      const c=RECIPES.filter(r=>r.meals.includes(s)&&readyBy(r,k)&&r.m<=age+0);
+      if(!c.length)return `<div class="slot"><span class="label">${esc(s)}</span><span class="small muted">Repeat foods already tried</span></div>`;
+      const r=c[(i*3+si*5+Math.abs(ui.weekOff)*7)%c.length];used.set(r.id,r);
+      return `<div class="slot"><span class="label">${esc(s)}</span><span class="r"><button data-recipe="${r.id}">${esc(r.name)}</button></span></div>`}).join("");
+    days+=`<div class="wday${k===TODAY?" today":""}"><h3>${esc(fmt(d))}</h3><span class="small muted">${d<parse(state.start)?"Before first solids":ageMonths(birth,d)+" months"}</span>
+      ${foods.length?`<div>${foods.map(fitem).join("")}</div>`:""}${slotHTML||'<span class="small muted">Milk feeds only</span>'}</div>`;
+  }
+  const prep=[...newFoods.filter(f=>f.prep).map(f=>`<li><b>${esc(f.name)}:</b> ${esc(f.prep)}</li>`),...[...used.values()].map(r=>`<li><b>${esc(r.name)}:</b> ${esc(r.keeps)}</li>`)];
+  const shop=[...new Set([...newFoods.map(f=>f.id),...[...used.values()].flatMap(r=>r.ings)])].map(i=>F[i].name).sort();
+  $("view-week").innerHTML=`<div class="calhead">
+    <button class="btn" data-week="-1" aria-label="Previous week">←</button>
+    <h2>Week of ${esc(fmt(ws,{day:"numeric",month:"long"}))}</h2>
+    <button class="btn" data-week="1" aria-label="Next week">→</button>
+    <button class="btn" data-week="0">This week</button></div>
+  <p class="muted small" style="margin-top:0">Meal slots follow baby's age. Suggestions use foods already ticked off, plus foods planned before that day.</p>
+  <div class="week">${days}</div>
+  <div class="twocol">
+    <div class="panel"><h2>Prep this week</h2>${prep.length?`<ul>${prep.join("")}</ul>`:'<p class="muted small">Nothing to batch-cook this week.</p>'}
+      <h2 style="margin-top:14px">Shopping list</h2><p class="small">${shop.map(esc).join(" · ")||"—"}</p></div>
+    <div class="panel"><h2>Daily rhythm by age</h2><div class="tbl"><table><thead><tr><th>Age</th><th>Meals</th><th>Slots</th></tr></thead><tbody>
+      ${RHYTHM.map(r=>`<tr><td><b>${r[0]} mo</b></td><td>${r[1]}</td><td>${esc(r[2])}<div class="small muted">${esc(r[3])}</div></td></tr>`).join("")}</tbody></table></div></div>
+  </div>`;
+}
+
+/* ---------- PRINT DOCUMENT ---------- */
+function renderPrint(){
+  const bd=byDate();const birth=parse(state.birth);
+  let cals="";
+  calMonths().forEach((m,idx)=>{
+    const lead=(new Date(m.getFullYear(),m.getMonth(),1).getDay()+6)%7;const dim=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+    let cells=[];for(let i=0;i<lead;i++)cells.push('<td class="out"></td>');
+    for(let day=1;day<=dim;day++){const d=new Date(m.getFullYear(),m.getMonth(),day);const k=iso(d);const fs=bd[k]||[];
+      const bday=day===birth.getDate()?` · ${ageMonths(birth,d)} mo`:"";
+      cells.push(`<td><span class="n">${day}${bday}</span>${fs.map(f=>`<span class="pf g g-${f.g}"><span class="box">${isDone(f.id)?"☑":"☐"}</span> <b>${esc(f.name)}</b>${f.al?" ●":""}<br>${esc(f.form)}</span>`).join("")}</td>`)}
+    while(cells.length%7)cells.push('<td class="out"></td>');
+    let rows="";for(let i=0;i<cells.length;i+=7)rows+="<tr>"+cells.slice(i,i+7).join("")+"</tr>";
+    cals+=`<section class="pb"><h2>${esc(m.toLocaleDateString(undefined,{month:"long",year:"numeric"}))}</h2><table class="pcal"><thead><tr>${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<th>${d}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table><p class="small">● allergen: offer in the morning, then wait 2 days before the next new food.</p></section>`;
+  });
+  let ft="";for(let m=6;m<=11;m++){ft+=`<h2${m>6?' class="pb"':""}>Food guide · ${m} months</h2><table class="ftable"><thead><tr><th></th><th>Date</th><th>Food</th><th>How to serve first</th><th>Later</th><th>Watch for</th></tr></thead><tbody>`+
+    FOODS.filter(f=>f.m===m).map(f=>`<tr><td class="box">${isDone(f.id)?"☑":"☐"}</td><td>${esc(fmt(parse(SCHED[f.id]),{day:"numeric",month:"short"}))}</td><td><b>${esc(f.name)}</b><br>${esc(f.form)}${f.al?"<br><b>"+esc(f.al)+" allergen</b>":""}</td><td>${esc(f.first)}</td><td>${esc(f.later)}</td><td>${esc(f.note)}</td></tr>`).join("")+"</tbody></table>"}
+  $("print").innerHTML=`<header><h1>First 100 Foods Planner</h1><p>Born ${esc(fmt(birth,{day:"numeric",month:"long",year:"numeric"}))} · first solids ${esc(fmt(parse(state.start),{day:"numeric",month:"long",year:"numeric"}))} · ${doneCount()} of 100 foods introduced</p></header>
+    <h2>Daily rhythm by age</h2><table class="ftable"><thead><tr><th>Age</th><th>Meals</th><th>Meal slots</th><th>Notes</th></tr></thead><tbody>${RHYTHM.map(r=>`<tr><td>${r[0]} mo</td><td>${r[1]}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join("")}</tbody></table>
+    <h2>Safety basics</h2><p>Baby sits upright and you stay within reach for every bite. Gagging is normal; learn infant choking first aid. No honey, whole nuts, popcorn, whole grapes or round raw pieces, salt or added sugar before 12 months. Offer allergens in the morning, one at a time, then keep them in the diet a few times a week. General guidance only; check with your pediatrician.</p>
+    ${cals}${ft}<h2 class="pb">Recipes</h2><p>☑ = every ingredient introduced.</p><div class="rcols">${RECIPES.map(r=>recipeCard(r,{print:true})).join("")}</div><section class="pb">${sourcesHTML(true)}</section>`;
+}
+
+/* ---------- RENDER ALL ---------- */
+function renderAll(){
+  buildSchedule();renderHeader();
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.view===ui.view));
+  ["calendar","foods","recipes","week"].forEach(v=>$("view-"+v).hidden=v!==ui.view);
+  ({calendar:renderCalendar,foods:renderFoods,recipes:renderRecipes,week:renderWeek})[ui.view]();
+  renderPrint();
+}
+
+/* ---------- MODALS ---------- */
+function openModal(inner,g){closeModal();const m=document.createElement("div");m.className="modal";m.innerHTML=`<div class="box g g-${g||"other"}" role="dialog" aria-modal="true"><button class="x" data-close>Close</button>${inner}</div>`;document.body.appendChild(m);m.querySelector(".x").focus();m.addEventListener("click",e=>{if(e.target===m||e.target.hasAttribute("data-close"))closeModal()})}
+function closeModal(){document.querySelectorAll(".modal").forEach(m=>m.remove())}
+function openFood(id){const f=F[id];const d=isDone(id);const uses=RECIPES.filter(r=>r.ings.includes(id));
+  openModal(`<div class="nm" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><h2>${esc(f.name)}</h2><span class="chip g g-${f.g}">${GROUPS[f.g]}</span>${f.al?`<span class="chip allergen">${esc(f.al)} allergen</span>`:""}</div>
+  <div class="small muted">Introduce at ${f.m} months · planned ${esc(fmt(parse(SCHED[id])))}</div><div><span class="chip form">${esc(f.form)}</span></div>${guideHTML(f,uses)}
+  <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="mtick" data-tick="${id}" ${d?"checked":""}> Baby has tried ${esc(f.name.toLowerCase())}</label>`,f.g)}
+function openRecipe(id){const r=RECIPES.find(x=>x.id===id);openModal(recipeCard(r),"other")}
+
+/* ---------- EVENTS ---------- */
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.dataset.tick){toggle(t.dataset.tick,t.checked);if(t.id==="mtick")closeModal()}
+  else if(t.id==="rready"){ui.rReady=t.checked;saveUI();renderAll()}
+  else if(t.id==="birth"||t.id==="start"){if(!t.value)return;const old=state.birth;state[t.id]=t.value;
+    if(t.id==="birth"&&state.start===iso(addMonths(parse(old),6)))state.start=iso(addMonths(parse(t.value),6));
+    ui.calIdx=null;saveLocal();queueRemote();renderAll()}
+});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.view){ui.view=b.dataset.view;saveUI();renderAll()}
+  else if(b.dataset.food)openFood(b.dataset.food);
+  else if(b.dataset.recipe)openRecipe(b.dataset.recipe);
+  else if(b.dataset.cal){ui.calIdx+=Number(b.dataset.cal);saveUI();renderAll()}
+  else if(b.dataset.week!=null){const v=Number(b.dataset.week);ui.weekOff=v===0?0:ui.weekOff+v;saveUI();renderAll()}
+  else if(b.dataset.fmonth){ui.fMonth=b.dataset.fmonth;saveUI();renderAll()}
+  else if(b.dataset.fgroup){ui.fGroup=b.dataset.fgroup;saveUI();renderAll()}
+  else if(b.dataset.rmeal){ui.rMeal=b.dataset.rmeal;saveUI();renderAll()}
+});
+document.addEventListener("input",e=>{if(e.target.id==="fsearch"){ui.fq=e.target.value;renderFoods();const s=$("fsearch");s.focus();s.setSelectionRange(s.value.length,s.value.length)}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+
+/* ---------- ACCOUNT SYNC (db) ---------- */
+let ref=null,writing=false,again=false,wt;
+function setSync(t){$("sync").textContent=t}
+function queueRemote(){if(!ref)return;clearTimeout(wt);wt=setTimeout(pushRemote,500)}
+async function pushRemote(){if(!ref)return;if(writing){again=true;return}writing=true;
+  try{await ref.set({birth:state.birth,start:state.start,done:state.done});setSync("Saved to your account")}
+  catch(e){setSync(e&&e.code==="invalid_argument"?"Saved in this browser only":"Couldn't reach your account; saved in this browser")}
+  writing=false;if(again){again=false;pushRemote()}}
+(async()=>{
+  if(!(window.claude&&window.claude.use)){setSync("Saved in this browser");return}
+  try{
+    const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
+    if(!db||!user){setSync("Saved in this browser");return}
+    const uid=await user.id();if(!uid){setSync("Saved in this browser");return}
+    ref=db.doc("data/users/"+uid+"/planner");setSync("Connecting to your account…");
+    const timer=setTimeout(()=>setSync("Account not reachable yet; saving in this browser"),10000);
+    ref.onSnapshot(snap=>{
+      if(!snap.metadata.fromCache)clearTimeout(timer);
+      if(snap.metadata.hasPendingWrites)return;
+      if(snap.exists){state=normalize(snap.data());saveLocal();renderAll();setSync("Saved to your account")}
+      else if(!snap.metadata.fromCache){setSync("Saved to your account");pushRemote()}
+    },err=>{clearTimeout(timer);ref=null;setSync("Saved in this browser")});
+  }catch(e){setSync("Saved in this browser")}
+})();
+
+/* ---------- DOWNLOAD PRINTABLE ---------- */
+(async()=>{
+  if(!(window.claude&&window.claude.use))return;
+  const dl=await window.claude.use("downloads");if(!dl)return;
+  const b=$("dl");b.hidden=false;
+  b.addEventListener("click",()=>{
+    renderPrint();
+    const html=`<!doctype html><html><head><meta charset="utf-8"><title>First 100 Foods Planner (print)</title><style>${$("css").textContent}
+      body{margin:16px;background:#fff;color:#111;font-family:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}.print-only{display:block!important}</style></head><body><p style="font:12px sans-serif;color:#555">Press Ctrl+P (Cmd+P on Mac) to print.</p><div class="print-only">${$("print").innerHTML}</div></body></html>`;
+    dl.save({filename:"first-100-foods-planner.html",data:html}).then(()=>toast("Printable copy saved")).catch(e=>{if(e&&e.code!=="declined")toast("Couldn't save the file here. Try printing this page instead.")});
+  });
+})();
+
+$("sources-sec").innerHTML=sourcesHTML(false);
+renderAll();
+setSync("Saved on this device");
+$("printbtn").addEventListener("click",()=>{renderPrint();window.print()});
+$("backup").addEventListener("click",()=>{const b=new Blob([JSON.stringify(state,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="first-100-foods-backup-"+TODAY+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Backup file saved")});
+$("restore").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d!=="object"||!d.done)throw 0;state=normalize(d);saveLocal();renderAll();toast("Restored "+doneCount()+" ticked foods")}catch(err){toast("That file isn't a planner backup")}e.target.value=""});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+
+</body>
+</html>

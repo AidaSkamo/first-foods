@@ -1,0 +1,32 @@
+# Secrets: never commit real environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Backend (Maven / Java)
+target/
+*.class
+*.log
+hs_err_pid*
+
+# Frontend (Next.js / Node)
+node_modules/
+.next/
+out/
+.vercel/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tsbuildinfo
+next-env.d.ts
+
+# Editors, OS and local tool settings
+.idea/
+*.iml
+.vscode/
+.claude/
+.DS_Store
+Thumbs.db
+desktop.ini
