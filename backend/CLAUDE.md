@@ -4,7 +4,7 @@ Read the root [CLAUDE.md](../CLAUDE.md) first. These rules add to it.
 
 ## Stack
 
-- Java 21, Spring Boot 3 (latest stable 3.x), Maven with the Maven Wrapper (`mvnw`, `mvnw.cmd`)
+- Java 21, Spring Boot 4 (latest stable 4.x; 3.x is no longer offered or supported), Maven with the Maven Wrapper (`mvnw`, `mvnw.cmd`)
 - PostgreSQL, Spring Data JPA, Flyway for schema changes
 - Spring Security: login built in-house (D4)
 - Packaged with the `backend/Dockerfile` for the free host
@@ -54,7 +54,7 @@ Inside a feature: `XController` (HTTP only), `XService` (logic), `XRepository` (
 
 ## Configuration
 
-All settings that differ between environments come from environment variables. `backend/.env.example` lists every one with a fake value.
+All settings that differ between environments come from environment variables. `backend/.env.example` lists every one with a fake value. For local runs, copy it to `backend/.env` (git-ignored): the app reads that file if present, and real environment variables win over it.
 
 | Variable | Meaning |
 |---|---|
@@ -62,6 +62,7 @@ All settings that differ between environments come from environment variables. `
 | `DB_USER` | Database user |
 | `DB_PASSWORD` | Database password |
 | `PORT` | HTTP port (the host sets it; default `8080`) |
+| `APP_CORS_ALLOWED_ORIGINS` | Comma-separated origins allowed to call the API directly (default `http://localhost:3000`; production leaves it at a value the browser never uses, because traffic comes through Next.js) |
 
 Later sprints add token and email settings to this table.
 
