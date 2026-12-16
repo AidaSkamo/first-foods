@@ -19,11 +19,11 @@ S0-3 and S0-4 run as **two sessions at the same time**. They touch different fol
 
 ---
 
-### S0-1: Create the repo
+### S0-1: Create the repo ✅ Done (2026-12-16)
 **As the** owner, **I want** a public GitHub repo with the project's folder layout, **so that** agents have one place to work.
 
 **Acceptance criteria**
-- Given GitHub, when I open the repo `first-foods-planner`, then it is public and has the folders `backend/`, `frontend/`, `docs/` and `legacy/`.
+- Given GitHub, when I open the repo `first-foods`, then it is public and has the folders `backend/`, `frontend/`, `docs/` and `legacy/`.
 - Given the repo, when I look in `legacy/`, then it holds the current app (`first-foods-app/`, `first-foods.html`, `tools/`).
 - Given the repo, when I open `.gitignore`, then it excludes `.env*` (except `.env.example`), `node_modules/`, `target/`, `.next/` and IDE folders.
 - Given repo settings, when I open Code security, then secret scanning and push protection are on.
