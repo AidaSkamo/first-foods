@@ -1,0 +1,33 @@
+# Settings that differ between environments come from environment variables
+# (backend/CLAUDE.md). For local runs, copy .env.example to .env: it is read
+# below if present, and real environment variables always win over it.
+spring:
+  application:
+    name: first-foods-backend
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/firstfoods}
+    username: ${DB_USER:firstfoods}
+    password: ${DB_PASSWORD:}
+    hikari:
+      # Fail fast instead of hanging for 30 s when the database is unreachable.
+      connection-timeout: 5000
+      maximum-pool-size: 5
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Only Flyway changes the schema. Hibernate just checks it matches.
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: never
+
+app:
+  cors:
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:3000}

@@ -1,0 +1,9 @@
+target/
+.env
+.env.*
+*.md
+compose.yaml
+Dockerfile
+.dockerignore
+.idea/
+.vscode/

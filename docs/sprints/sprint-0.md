@@ -52,7 +52,7 @@ S0-3 and S0-4 run as **two sessions at the same time**. They touch different fol
 **As a** developer, **I want** a running Spring Boot app connected to Postgres, **so that** later sprints can add features.
 
 **Acceptance criteria**
-- Given `backend/`, when I run it locally with the documented command, then it starts on Java 21 with Spring Boot 3 and Maven.
+- Given `backend/`, when I run it locally with the documented command, then it starts on Java 21 with Spring Boot 4 and Maven.
 - Given it is running, when I call `GET /api/health`, then I get `200` with `{"status":"ok","db":"ok"}`, where `db` reflects a real database check.
 - Given a fresh database, when the app starts, then Flyway applies the migrations (a first empty baseline migration).
 - Given the code, when I search it, then the database URL, user and password come only from environment variables, and `backend/.env.example` lists them with fake values.

@@ -41,7 +41,7 @@ Test automation (end-to-end, API, regression, performance) is **not** part of th
 | # | Decision | Reason |
 |---|---|---|
 | D1 | One public GitHub repo: `/backend`, `/frontend`, `/docs`, `/legacy` | Agents see the whole system, and one PR can change the API contract and both sides together. Public for now. |
-| D2 | Backend: Java 21, Spring Boot 3, Maven, PostgreSQL, Flyway, Spring Security | Standard, well documented, and agents know it well. |
+| D2 | Backend: Java 21, Spring Boot 4, Maven, PostgreSQL, Flyway, Spring Security | Standard, well documented, and agents know it well. |
 | D3 | Frontend: Next.js (App Router), TypeScript | Owner's choice. |
 | D4 | Login built in-house with Spring Security. Passwords hashed with Argon2 or BCrypt. Short-lived access token plus a refresh token, both in `httpOnly`, `Secure`, `SameSite` cookies, never in `localStorage`. | Full control, and scripts on the page can't read the tokens. |
 | D5 | Next.js forwards `/api/*` to the Java backend | Frontend and backend are on different hosts, and browsers block login cookies across sites. Forwarding keeps everything on one site. |
