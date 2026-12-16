@@ -4,7 +4,8 @@ Read the root [CLAUDE.md](../CLAUDE.md) first. These rules add to it.
 
 ## Stack
 
-- Next.js (latest stable) with the App Router, TypeScript in `strict` mode
+- Next.js 16 (latest stable) with the App Router, TypeScript in `strict` mode
+- **This Next.js is newer than most training data.** Before using an API you're not sure of, read the bundled docs in `node_modules/next/dist/docs/` (see `AGENTS.md`, which `next dev` keeps up to date).
 - npm as the package manager (commit `package-lock.json`)
 - CSS Modules plus global CSS variables for styling. No CSS framework or component library unless a ticket says so.
 - ESLint with the Next.js config
@@ -19,7 +20,7 @@ frontend/
 │   ├── lib/          api client, date helpers, local storage, schedule logic
 │   ├── data/         static content: foods.json, recipes.json, sources.json (D7)
 │   └── styles/       globals.css: theme variables, reset, print rules
-└── public/           icons, manifest
+└── public/           static files (manifest, images); the app icon is src/app/icon.svg
 ```
 
 ## Talking to the backend
@@ -49,7 +50,7 @@ frontend/
 
 | Variable | Meaning |
 |---|---|
-| `BACKEND_URL` | Where `/api/*` is forwarded, e.g. `http://localhost:8080` locally |
+| `BACKEND_URL` | Where `/api/*` is forwarded, e.g. `http://localhost:8080` locally. Read at **build** time: after changing it, restart `npm run dev` or redeploy. |
 
 `frontend/.env.example` lists every variable. Real values go in `.env.local` (git-ignored) or in Vercel's settings.
 

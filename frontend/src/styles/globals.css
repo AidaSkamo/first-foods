@@ -1,0 +1,158 @@
+/* Theme carried over from the legacy app (legacy/first-foods.html).
+   Light by default, dark when the system asks for it. A [data-theme] attribute on
+   <html> can force either one later. */
+:root {
+  --bg: #f4f7f2;
+  --surface: #ffffff;
+  --sunk: #eaf0e8;
+  --ink: #1c2a21;
+  --muted: #5a6a60;
+  --line: #d7e1d6;
+  --accent: #2d6a4c;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcebe1;
+  --warn: #a4501b;
+  --warn-soft: #fbe9dc;
+  --today: #e8b93a;
+  --g-fruit: #b83a62;
+  --g-veg: #3a8148;
+  --g-grain: #a06d12;
+  --g-protein: #b24a2c;
+  --g-dairy: #3567a8;
+  --g-other: #74509f;
+  --f-display: var(--font-display), "Segoe UI", system-ui, sans-serif;
+  --f-body: var(--font-body), "Segoe UI", system-ui, sans-serif;
+  --r: 10px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111813;
+    --surface: #19221c;
+    --sunk: #141c17;
+    --ink: #e4ece6;
+    --muted: #9aab9f;
+    --line: #2b3a30;
+    --accent: #7cc39b;
+    --accent-ink: #0d1a12;
+    --accent-soft: #213a2c;
+    --warn: #f0a46e;
+    --warn-soft: #3a2518;
+    --g-fruit: #f07fa2;
+    --g-veg: #7fcc8c;
+    --g-grain: #e0b25a;
+    --g-protein: #f08f6c;
+    --g-dairy: #86b2ec;
+    --g-other: #b897e6;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #111813;
+  --surface: #19221c;
+  --sunk: #141c17;
+  --ink: #e4ece6;
+  --muted: #9aab9f;
+  --line: #2b3a30;
+  --accent: #7cc39b;
+  --accent-ink: #0d1a12;
+  --accent-soft: #213a2c;
+  --warn: #f0a46e;
+  --warn-soft: #3a2518;
+  --g-fruit: #f07fa2;
+  --g-veg: #7fcc8c;
+  --g-grain: #e0b25a;
+  --g-protein: #f08f6c;
+  --g-dairy: #86b2ec;
+  --g-other: #b897e6;
+  color-scheme: dark;
+}
+
+/* Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--f-display);
+  text-wrap: balance;
+  margin: 0;
+  line-height: 1.15;
+}
+
+h1 {
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+img,
+svg {
+  max-width: 100%;
+  display: block;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+}
