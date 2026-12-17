@@ -97,8 +97,8 @@ S0-3 and S0-4 run as **two sessions at the same time**. They touch different fol
 **Acceptance criteria**
 - Given a PR that changes `backend/`, when it's opened, then a GitHub Actions job builds the backend with Maven.
 - Given a PR that changes `frontend/`, when it's opened, then a job runs the frontend lint and build.
-- Given a PR that changes only `docs/`, then neither job runs.
-- Given a failing job, when I look at the PR, then merging is blocked (branch protection on `main` requires the checks and one approval).
+- Given a PR that changes only `docs/`, then neither build runs (both checks show as skipped, which GitHub counts as passing).
+- Given a failing job, when I look at the PR, then merging is blocked (branch protection on `main` requires the checks "Detect changes", "Backend" and "Frontend" to pass). No approval is required: GitHub doesn't let the owner approve their own PRs, so the owner's review is the merge itself.
 
 **Out of scope:** test suites (D9: login tests arrive in Sprint 2).
 **Area:** ops   **Parallel with:** none (needs S0-3 and S0-4)
